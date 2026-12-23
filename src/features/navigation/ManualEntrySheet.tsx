@@ -12,7 +12,7 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react-native';
-import { forwardRef, useCallback, useState } from 'react';
+import { forwardRef, useCallback, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
@@ -80,6 +80,13 @@ type ParsedValues = z.output<typeof schema>;
 export const ManualEntrySheet = forwardRef<BottomSheetModal>(
   function ManualEntrySheet(_props, ref) {
     const [chosen, setChosen] = useState<ManualOption | null>(null);
+    const scrollRef = useRef<React.ElementRef<typeof BottomSheetScrollView>>(null);
+    // Focused field keyboard ke upar rakho: field ki takreebi jagah
+    // tak scroll karo (device test mein Rakam field keyboard ke
+    // peeche chhup gaya tha).
+    const scrollToField = (y: number) => {
+      setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 250);
+    };
     const addManualEntry = useAppStore((s) => s.addManualEntry);
     const showToast = useAppStore((s) => s.showToast);
 
@@ -125,10 +132,10 @@ export const ManualEntrySheet = forwardRef<BottomSheetModal>(
     return (
       <BottomSheetModal
         ref={ref}
-        snapPoints={['88%']}
+        snapPoints={['92%']}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.cream }}
-        keyboardBehavior="interactive"
+        keyboardBehavior="extend"
         keyboardBlurBehavior="restore"
         enableBlurKeyboardOnGesture
         android_keyboardInputMode="adjustResize"
@@ -137,9 +144,10 @@ export const ManualEntrySheet = forwardRef<BottomSheetModal>(
           reset();
         }}>
         <BottomSheetScrollView
+          ref={scrollRef}
           contentContainerStyle={{
             paddingHorizontal: 20,
-            paddingBottom: 36,
+            paddingBottom: 320,
             paddingTop: 8,
           }}
           keyboardShouldPersistTaps="handled">
@@ -202,6 +210,7 @@ export const ManualEntrySheet = forwardRef<BottomSheetModal>(
                       value={value}
                       onChangeText={onChange}
                       onBlur={onBlur}
+                      onFocus={() => scrollToField(0)}
                       keyboardType="number-pad"
                       placeholder="Misal: 1500"
                       error={errors.amount?.message}
@@ -214,6 +223,7 @@ export const ManualEntrySheet = forwardRef<BottomSheetModal>(
                   render={({ field: { value, onChange, onBlur } }) => (
                     <Input
                       inBottomSheet
+                      onFocus={() => scrollToField(110)}
                       label={chosen.counterpartyLabel}
                       value={value}
                       onChangeText={onChange}
@@ -229,6 +239,7 @@ export const ManualEntrySheet = forwardRef<BottomSheetModal>(
                   render={({ field: { value, onChange, onBlur } }) => (
                     <Input
                       inBottomSheet
+                      onFocus={() => scrollToField(220)}
                       label="Note (agar ho to)"
                       value={value}
                       onChangeText={onChange}

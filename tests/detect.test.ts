@@ -75,6 +75,43 @@ describe('OTP guard — sab se pehle, hamesha ignore', () => {
   });
 });
 
+describe('parser — asal JazzCash format (2026-12-24 device test)', () => {
+  test('sender 8558 SMS: received 70, TID, apna account counterparty nahi', () => {
+    const txn = parseOk('jazzcash-8558-real');
+    assert.equal(txn.provider, 'jazzcash');
+    assert.equal(txn.direction, 'in');
+    assert.equal(txn.amount, 70);
+    assert.equal(txn.txnId, '374206034534');
+    assert.equal(txn.counterpartyNumber, undefined);
+  });
+
+  test('JazzCash app notification: bhejne walay ka naam milta hai', () => {
+    const txn = parseOk('jazzcash-app-notification-real');
+    assert.equal(txn.provider, 'jazzcash');
+    assert.equal(txn.direction, 'in');
+    assert.equal(txn.amount, 70);
+    assert.equal(txn.txnId, '374206034534');
+    assert.equal(txn.counterpartyName, 'Talha Naseeb');
+    assert.equal(txn.counterpartyNumber, undefined);
+  });
+
+  test('asal SMS + notification ek hi entry (TID dedupe)', () => {
+    const first = ingestDetectMessage(
+      fixtureById('jazzcash-8558-real').input,
+      context(),
+    );
+    assert.equal(first.status, 'added');
+    const second = ingestDetectMessage(
+      fixtureById('jazzcash-app-notification-real').input,
+      context({
+        seen: first.status === 'added' ? first.seen : [],
+        entryCounter: first.status === 'added' ? first.entryCounter : 100,
+      }),
+    );
+    assert.equal(second.status, 'duplicate');
+  });
+});
+
 describe('parser — har provider, assumed formats', () => {
   test('Easypaisa bheja: amount/fee/balance/Trx/number/waqt', () => {
     const txn = parseOk('easypaisa-sent');

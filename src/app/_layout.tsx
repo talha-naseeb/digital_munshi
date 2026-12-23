@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AnimatedSplash } from '@/components/shared/AnimatedSplash';
 import {
+  ensureEntryChannel,
   listenEntryNotificationResponses,
   setupEntryNotifications,
 } from '@/features/detect/notifications';
@@ -56,6 +57,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     setupEntryNotifications();
+    // Sound wala channel pehle se bana lo taake native SMS path ki
+    // pehli entry par bhi notification sound ke saath jaye.
+    void ensureEntryChannel().catch(() => {});
     return listenEntryNotificationResponses({
       confirmPending: (id) => useAppStore.getState().confirmPending(id),
       markPendingUdhaar: (id) =>

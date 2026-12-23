@@ -120,11 +120,17 @@ async function shareFile(
   dialogTitle: string,
 ): Promise<boolean> {
   if (!(await Sharing.isAvailableAsync())) return false;
-  await Sharing.shareAsync(uri, {
-    mimeType,
-    dialogTitle,
-    UTI: mimeType === 'application/pdf' ? 'com.adobe.pdf' : 'public.text',
-  });
+  try {
+    await Sharing.shareAsync(uri, {
+      mimeType,
+      dialogTitle,
+      UTI: mimeType === 'application/pdf' ? 'com.adobe.pdf' : 'public.text',
+    });
+  } catch (error) {
+    // Share sheet band/cancel karna error nahi — file ban chuki hai.
+    // (Device test mein sheet ke saath error toast bhi aa gaya tha.)
+    console.log('[statement] share band hua', error);
+  }
   return true;
 }
 
@@ -143,6 +149,9 @@ export async function downloadStatementPdf(
   });
   // File ko pehchan wala naam do taake share/save mein saaf dikhe.
   const named = new File(Paths.cache, `${data.fileBase}.pdf`);
+  try {
+    if (named.exists) named.delete();
+  } catch {}
   await new File(uri).copy(named, { overwrite: true });
   const shared = await shareFile(
     named.uri,

@@ -92,6 +92,16 @@ export function isOtpMessage(text: string): boolean {
   return OTP_PATTERNS.some((pattern) => pattern.test(text));
 }
 
+/**
+ * Pakke sender IDs (asal device se confirm shuda) — sender in mein se
+ * ho to provider wahi hai, text mein naam ho ya na ho.
+ * 8558 = JazzCash/Raast transaction SMS (2026-12-24 asal Rs 70 test).
+ */
+export const KNOWN_SENDERS: Record<string, DetectProvider> = {
+  '8558': 'jazzcash',
+  jazzcash: 'jazzcash',
+};
+
 const PROVIDER_PATTERNS: { provider: DetectProvider; pattern: RegExp }[] = [
   { provider: 'easypaisa', pattern: /easy\s?paisa|telenor\s+microfinance/i },
   { provider: 'jazzcash', pattern: /jazz\s?cash|mobilink\s+(microfinance|bank)/i },
@@ -201,10 +211,16 @@ function parseTimestamp(text: string, fallback: number): number {
   return fallback;
 }
 
-function parseCounterparty(text: string): {
+function parseCounterparty(rawText: string): {
   number?: string;
   name?: string;
 } {
+  // Apna account number counterparty nahi hai — "in your JazzCash
+  // Mobile Account:0300..." wala hissa pehle hatao.
+  const text = rawText.replace(
+    /(?:mobile\s+)?account\s*:?\s*(?:\+92|0)?3\d{9}\b/gi,
+    'account',
+  );
   const mobile = /(?:\+92|0)(3\d{2})[-\s]?(\d{7})\b/.exec(text);
   if (mobile) {
     return { number: `0${mobile[1]}-${mobile[2]}` };
@@ -214,7 +230,7 @@ function parseCounterparty(text: string): {
     return { number: iban[0].toUpperCase() };
   }
   const name =
-    /\b(?:to|from)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,2})(?=\s+(?:on|via|through)\b|[.,(]|$)/.exec(
+    /\b(?:to|from)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,2})(?=\s+(?:on|via|through|[Aa][Cc]|account)\b|[.,(]|$)/.exec(
       text,
     );
   if (name && !/^(your|the|rs|pkr)$/i.test(name[1])) {
@@ -225,7 +241,7 @@ function parseCounterparty(text: string): {
 
 function parseTxnId(text: string): string | undefined {
   const match =
-    /\b(?:trx|txn|transaction|ref(?:erence)?|rrn|stan)\s*(?:id|no\.?|number|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9-]{4,29})\b/i.exec(
+    /\b(?:trx|txn|tid|transaction|ref(?:erence)?|rrn|stan)\s*(?:id|no\.?|number|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9-]{4,29})\b/i.exec(
       text,
     );
   // Id mein digit lazmi — warna "transaction successful" jaisa lafz pakra jayega.
@@ -247,9 +263,10 @@ export function parseDetectMessage(input: DetectInput): ParseOutcome {
 
   // 2. Provider — sender id aur text dono dekho.
   const haystack = `${input.sender ?? ''} ${text}`;
-  const provider = PROVIDER_PATTERNS.find((entry) =>
-    entry.pattern.test(haystack),
-  )?.provider;
+  const senderKey = (input.sender ?? '').trim().toLowerCase();
+  const provider =
+    KNOWN_SENDERS[senderKey] ??
+    PROVIDER_PATTERNS.find((entry) => entry.pattern.test(haystack))?.provider;
   if (!provider) {
     return { kind: 'unrecognized', reason: 'provider pehchana nahi gaya' };
   }

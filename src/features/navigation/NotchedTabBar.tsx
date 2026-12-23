@@ -271,11 +271,16 @@ export function NotchedTabBar({
           backgroundColor: colors.primary,
           alignItems: 'center',
           justifyContent: 'center',
-          shadowColor: '#0a4a44',
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.35,
-          shadowRadius: 10,
-          elevation: 8,
+          // Android elevation cradle ke andar teal triangle jaisa
+          // saya banati thi (device test) — elevation band, halka
+          // shadow aur safed ring se plus bar se alag dikhta hai.
+          borderWidth: 3,
+          borderColor: colors.white,
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.18,
+          shadowRadius: 8,
+          elevation: 0,
         }}
         className="active:opacity-85">
         <Plus size={28} color={colors.accent} strokeWidth={2.6} />

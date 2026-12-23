@@ -25,7 +25,10 @@ export const ENTRY_NOTIFICATION_CATEGORY = 'digital-munshi-entry';
 export const ACTION_CASH_CONFIRM = 'cash-confirm';
 export const ACTION_UDHAAR = 'udhaar';
 
-const CHANNEL_ID = 'entries';
+// Naya channel id: purana 'entries' channel device par SILENT ban chuka
+// hai aur Android channel ki sound baad mein badli nahi ja sakti —
+// is liye sound wala channel naye id se banta hai.
+const CHANNEL_ID = 'entries-sound-v2';
 
 /** Web par notifications ka ye raasta nahi — sab no-op. */
 const supported = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -44,7 +47,7 @@ export function setupEntryNotifications(): void {
       handleNotification: async () => ({
         shouldShowBanner: true,
         shouldShowList: true,
-        shouldPlaySound: false,
+        shouldPlaySound: true,
         shouldSetBadge: false,
       }),
     });
@@ -61,14 +64,7 @@ export function setupEntryNotifications(): void {
 export async function requestEntryNotificationPermission(): Promise<boolean> {
   if (!supported) return false;
   try {
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        name: 'Entry save',
-        importance: Notifications.AndroidImportance.HIGH,
-        vibrationPattern: [0, 120],
-        lightColor: '#0F766E',
-      });
-    }
+    await ensureEntryChannel();
     const current = await Notifications.getPermissionsAsync();
     if (current.granted) return true;
     const asked = await Notifications.requestPermissionsAsync();
@@ -77,6 +73,27 @@ export async function requestEntryNotificationPermission(): Promise<boolean> {
     console.log('[notifications] permission check nahi hua', error);
     return false;
   }
+}
+
+let channelReady = false;
+
+/**
+ * Entry-save channel — default sound + vibration, high importance,
+ * taake dukaan par bina phone dekhe pata chale entry aa gayi.
+ * Har notification se pehle ensure hota hai (native SMS/notification
+ * path par bhi, jahan toggle wala permission flow nahi chala hota).
+ */
+export async function ensureEntryChannel(): Promise<void> {
+  if (Platform.OS !== 'android' || channelReady) return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: 'Entry save',
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: 'default',
+    vibrationPattern: [0, 200, 100, 200],
+    enableVibrate: true,
+    lightColor: '#0F766E',
+  });
+  channelReady = true;
 }
 
 async function ensureCategory(cashLabel: string): Promise<void> {
@@ -127,6 +144,7 @@ export async function notifyEntrySaved(
   }
   try {
     setupEntryNotifications();
+    await ensureEntryChannel();
     const permission = await Notifications.getPermissionsAsync();
     if (!permission.granted) {
       console.log('[notifications] permission nahi, notification nahi gayi');
@@ -138,6 +156,7 @@ export async function notifyEntrySaved(
       content: {
         title: 'Digital Munshi',
         body,
+        sound: 'default',
         data: {
           entryId: transaction.id,
           pendingId: pending?.id ?? null,

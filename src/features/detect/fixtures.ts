@@ -24,6 +24,26 @@ export interface DetectFixture {
 
 export const DETECT_FIXTURES: DetectFixture[] = [
   {
+    // ASAL format — 2026-12-24 Pixel 8 par Rs 70 JazzCash/Raast test.
+    id: 'jazzcash-8558-real',
+    label: 'JazzCash asal SMS (sender 8558, Raast)',
+    input: {
+      source: 'sms',
+      sender: '8558',
+      text: 'Rs 70.00 received   in your JazzCash Mobile Account:03004426757 via Raast. TID: 374206034534',
+    },
+  },
+  {
+    // ASAL JazzCash app notification usi transaction ki.
+    id: 'jazzcash-app-notification-real',
+    label: 'JazzCash app notification (asal, naam ke saath)',
+    input: {
+      source: 'notification',
+      sender: 'com.techlogix.mobilinkcustomer',
+      text: 'Rs 70.0 received from Talha Naseeb AC ***************004426757 in your JazzCash Mobile Account:03004426757 via Raast. TID: 374206034534',
+    },
+  },
+  {
     id: 'easypaisa-sent',
     label: 'Easypaisa bheja (fee + balance + Trx ID)',
     input: {

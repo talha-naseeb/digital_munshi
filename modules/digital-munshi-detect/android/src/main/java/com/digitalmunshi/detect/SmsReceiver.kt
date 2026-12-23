@@ -16,6 +16,19 @@ import android.provider.Telephony
  *  - App killed honay par queue (DetectEventBus TODO).
  */
 class SmsReceiver : BroadcastReceiver() {
+
+    companion object {
+        /**
+         * Pakke sender IDs (asal device se confirm, 2026-12-24):
+         * 8558 = JazzCash/Raast transaction SMS, JazzCash = promo/brand.
+         * Baqi wallets/banks ke sender abhi confirm nahi, is liye doosre
+         * sender bhi aage jate hain aur JS parser provider pehchan kar
+         * ghair-mutalliq message ignore kar deta hai. Jab saare sender
+         * confirm ho jayein to yahan sakht allowlist lag jayegi.
+         */
+        val KNOWN_SENDERS = setOf("8558", "JazzCash")
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
@@ -28,7 +41,7 @@ class SmsReceiver : BroadcastReceiver() {
             if (body.isBlank()) continue
             // OTP — yahin khatam. Aage kuch nahi jata.
             if (OtpGuard.isOtpMessage(body)) continue
-            // TODO(device): sender allowlist (asal sender IDs confirm kar ke).
+            // KNOWN_SENDERS pakke hain; baqi parser par chhodein (upar note).
             DetectEventBus.emitSms(
                 context,
                 DetectEventBus.SmsEvent(

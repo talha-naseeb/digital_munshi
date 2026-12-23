@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react-native';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -175,17 +175,27 @@ export default function ReportsScreen() {
   const quickPeriod = (days: number) => applyPeriod(days - 1, 0);
 
   const openPreview = () => {
-    setPreviewMounted(true);
-    // Sheet pehli dafa mount ho rahi ho to agle frame mein kholo.
-    requestAnimationFrame(() => previewRef.current?.present());
+    if (previewMounted) {
+      previewRef.current?.present();
+    } else {
+      // Pehli dafa: mount ke baad wala effect sheet kholega
+      // (requestAnimationFrame mount se pehle chal jata tha, ref
+      // khali milta tha aur preview khulta hi nahi tha).
+      setPreviewMounted(true);
+    }
   };
+
+  useEffect(() => {
+    if (previewMounted) previewRef.current?.present();
+  }, [previewMounted]);
 
   const handleDownloadPdf = async () => {
     if (downloadingPdf) return;
     setDownloadingPdf(true);
     try {
       showToast(await downloadStatementPdf(statement));
-    } catch {
+    } catch (error) {
+      console.log('[statement] PDF error', error);
       showToast('Statement PDF nahi ban saka — dobara koshish karein');
     } finally {
       setDownloadingPdf(false);
@@ -618,7 +628,10 @@ function RangeSummary({
   );
 }
 
-/** Roz ke munafe ka chart — har bar ek din, tap par woh din select. */
+/** Roz ke munafe ka chart — har bar ek din, tap par woh din select.
+ * Saaf design: upar value (7 din tak), halki gridlines + scale,
+ * munafa teal, nuqsan laal (zero line se neeche), chuna hua/Today
+ * amber, tareekh ek line mein (wrap nahi), bar tap area bara. */
 function DayChart({
   days,
   selectedDaysAgo,
@@ -629,55 +642,123 @@ function DayChart({
   onSelect: (daysAgo: number) => void;
 }) {
   const profits = days.map((d) => dayTotals(d).profit);
-  const maxProfit = Math.max(...profits.map((p) => Math.abs(p)), 1);
+  const maxProfit = Math.max(...profits, 1);
+  const minProfit = Math.min(...profits, 0);
+  const range = maxProfit - minProfit || 1;
+  const CHART_H = 168;
+  const zeroY = Math.round((maxProfit / range) * CHART_H);
   const showValues = days.length <= 7;
+  const scaleLabel = (v: number) =>
+    Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10}k` : `${v}`;
 
   return (
     <View>
-      <View className="h-44 flex-row items-stretch gap-1">
-        {days.map((day, i) => {
-          const profit = profits[i];
-          const selected = day.daysAgo === selectedDaysAgo;
-          const height = Math.max(
-            8,
-            Math.round((Math.abs(profit) / maxProfit) * 104),
-          );
-          return (
-            <Pressable
-              key={day.daysAgo}
-              onPress={() => onSelect(day.daysAgo)}
-              hitSlop={{ left: 3, right: 3 }}
-              accessibilityRole="button"
-              accessibilityLabel={`${englishDate(dateDaysAgo(day.daysAgo))}, munafa ${formatRs(profit)}`}
-              accessibilityState={{ selected }}
-              className="flex-1 items-center justify-end">
-              {showValues ? (
-                <Text
-                  className={`mb-1 text-[10px] ${
-                    selected
-                      ? 'font-bold text-accent-600'
-                      : 'font-semibold text-muted'
-                  }`}>
-                  {profit}
-                </Text>
-              ) : null}
-              <View
-                style={{ height, width: showValues ? '68%' : '72%' }}
-                className={`rounded-t-md ${
-                  profit < 0
-                    ? selected
-                      ? 'bg-red-500'
-                      : 'bg-red-300'
-                    : selected
-                      ? 'bg-accent-500'
-                      : 'bg-primary-300'
-                }`}
-              />
-            </Pressable>
-          );
-        })}
+      {/* Legend */}
+      <View className="mb-2 flex-row flex-wrap gap-x-4 gap-y-1">
+        {[
+          ['#0f766e', 'Munafa'],
+          ['#dc2626', 'Nuqsan'],
+          ['#f59e0b', 'Chuna hua din'],
+        ].map(([color, label]) => (
+          <View key={label} className="flex-row items-center gap-1.5">
+            <View
+              style={{ backgroundColor: color }}
+              className="h-2.5 w-2.5 rounded-sm"
+            />
+            <Text className="text-[11px] font-medium text-muted">{label}</Text>
+          </View>
+        ))}
+        <Text className="text-[11px] text-muted">
+          Sab se zyada: {formatRs(maxProfit)}
+        </Text>
       </View>
-      <View className="mt-2 flex-row gap-1">
+
+      <View className="flex-row">
+        {/* Y scale */}
+        <View style={{ height: CHART_H, width: 34 }} className="relative">
+          <Text className="absolute right-1 top-0 text-[10px] text-muted">
+            {scaleLabel(maxProfit)}
+          </Text>
+          <Text
+            style={{ top: Math.max(0, zeroY - 7) }}
+            className="absolute right-1 text-[10px] font-semibold text-muted">
+            0
+          </Text>
+          {minProfit < 0 ? (
+            <Text className="absolute bottom-0 right-1 text-[10px] text-muted">
+              {scaleLabel(minProfit)}
+            </Text>
+          ) : null}
+        </View>
+
+        {/* Bars + gridlines */}
+        <View style={{ height: CHART_H }} className="relative flex-1">
+          {[0, 0.5].map((f) => (
+            <View
+              key={f}
+              style={{ top: Math.round(zeroY * f) }}
+              className="absolute left-0 right-0 h-px bg-primary-100"
+            />
+          ))}
+          <View
+            style={{ top: zeroY }}
+            className="absolute left-0 right-0 h-[1.5px] bg-primary-200"
+          />
+          <View className="absolute inset-0 flex-row gap-1">
+            {days.map((day, i) => {
+              const profit = profits[i];
+              const selected = day.daysAgo === selectedDaysAgo;
+              const barH = Math.max(
+                6,
+                Math.round((Math.abs(profit) / range) * CHART_H),
+              );
+              const barTop = profit >= 0 ? zeroY - barH : zeroY;
+              const color = selected
+                ? '#f59e0b'
+                : profit < 0
+                  ? '#dc2626'
+                  : '#0f766e';
+              return (
+                <Pressable
+                  key={day.daysAgo}
+                  onPress={() => onSelect(day.daysAgo)}
+                  hitSlop={{ left: 4, right: 4, top: 8, bottom: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${englishDate(dateDaysAgo(day.daysAgo))}, munafa ${formatRs(profit)}`}
+                  accessibilityState={{ selected }}
+                  className="relative flex-1">
+                  {showValues ? (
+                    <Text
+                      numberOfLines={1}
+                      style={{ top: Math.max(0, barTop - 18) }}
+                      className={`absolute left-0 right-0 text-center text-[10px] ${
+                        selected
+                          ? 'font-bold text-accent-600'
+                          : 'font-semibold text-muted'
+                      }`}>
+                      {profit}
+                    </Text>
+                  ) : null}
+                  <View
+                    style={{
+                      top: barTop,
+                      height: barH,
+                      backgroundColor: color,
+                      opacity: selected || profit < 0 ? 1 : 0.82,
+                      borderWidth: selected ? 1.5 : 0,
+                      borderColor: '#b45309',
+                    }}
+                    className="absolute left-[16%] right-[16%] rounded-md"
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+
+      {/* Date labels — ek line, wrap kabhi nahi */}
+      <View className="mt-2 flex-row gap-1 pl-[34px]">
         {days.map((day) => {
           const date = dateDaysAgo(day.daysAgo);
           const selected = day.daysAgo === selectedDaysAgo;
@@ -692,6 +773,7 @@ function DayChart({
           return (
             <Text
               key={day.daysAgo}
+              numberOfLines={1}
               className={`flex-1 text-center text-[10px] ${
                 selected ? 'font-bold text-accent-600' : 'text-muted'
               }`}>
