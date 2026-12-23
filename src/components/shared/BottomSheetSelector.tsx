@@ -120,8 +120,9 @@ function BottomSheetSelectorInner<T extends string>(
       }}
       backgroundStyle={{ backgroundColor: colors.cream }}>
       {searchable ? (
+        <>
         <BottomSheetView
-          style={{ flex: 1, paddingHorizontal: 20, paddingTop: 8 }}>
+          style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           <Text className="mb-4 text-lg font-bold text-ink">{title}</Text>
           <Input
             inBottomSheet
@@ -145,11 +146,13 @@ function BottomSheetSelectorInner<T extends string>(
               color: colors.ink,
             }}
           />
+        </BottomSheetView>
           <BottomSheetFlatList
             data={filtered}
             keyExtractor={(option) => option.value}
             renderItem={({ item }) => renderOption(item)}
-            contentContainerStyle={{ gap: 8, paddingTop: 16, paddingBottom: 32 }}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 }}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               <Text className="rounded-2xl bg-white px-4 py-6 text-center text-sm text-muted">
@@ -157,7 +160,7 @@ function BottomSheetSelectorInner<T extends string>(
               </Text>
             }
           />
-        </BottomSheetView>
+        </>
       ) : (
         <BottomSheetView
           style={{ paddingHorizontal: 20, paddingBottom: 32, paddingTop: 8 }}>

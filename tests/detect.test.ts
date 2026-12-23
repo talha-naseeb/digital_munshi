@@ -112,6 +112,36 @@ describe('parser — asal JazzCash format (2026-12-24 device test)', () => {
   });
 });
 
+describe('asal Easypaisa/JazzCash legs (2026-12-24 02:53)', () => {
+  test('Easypaisa notification: received 70, naam, Trx ID', () => {
+    const txn = parseOk('easypaisa-notification-real');
+    assert.equal(txn.provider, 'easypaisa');
+    assert.equal(txn.direction, 'in');
+    assert.equal(txn.amount, 70);
+    assert.equal(txn.txnId, '60581173679');
+    assert.equal(txn.counterpartyName, 'TALHA NASEEB');
+  });
+  test('8558 sent SMS: bheja 70, TID', () => {
+    const txn = parseOk('jazzcash-8558-sent-real');
+    assert.equal(txn.provider, 'jazzcash');
+    assert.equal(txn.direction, 'out');
+    assert.equal(txn.amount, 70);
+    assert.equal(txn.txnId, '374206030591');
+  });
+  test('dono legs alag entries hain (alag khata, alag TID)', () => {
+    const a = ingestDetectMessage(fixtureById('jazzcash-8558-sent-real').input, context());
+    assert.equal(a.status, 'added');
+    const b = ingestDetectMessage(
+      fixtureById('easypaisa-notification-real').input,
+      context({ seen: a.status === 'added' ? a.seen : [], entryCounter: a.status === 'added' ? a.entryCounter : 100 }),
+    );
+    assert.equal(b.status, 'added');
+  });
+  test('MPIN ghalat: entry nahi banti', () => {
+    assert.equal(ingestDetectMessage(fixtureById('mpin-wrong').input, context()).status, 'unrecognized');
+  });
+});
+
 describe('parser — har provider, assumed formats', () => {
   test('Easypaisa bheja: amount/fee/balance/Trx/number/waqt', () => {
     const txn = parseOk('easypaisa-sent');

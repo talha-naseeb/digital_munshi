@@ -164,9 +164,11 @@ export async function notifyEntrySaved(
         ...(pending
           ? { categoryIdentifier: `${ENTRY_NOTIFICATION_CATEGORY}-${cashLabel}` }
           : {}),
-        ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
       },
-      trigger: null,
+      // Android par channel trigger se lagta hai; content wala
+      // channelId ignore ho kar fallback (silent) channel par jata tha.
+      trigger:
+        Platform.OS === 'android' ? { channelId: CHANNEL_ID } : null,
     });
   } catch (error) {
     console.log('[notifications] notification nahi gayi', error);

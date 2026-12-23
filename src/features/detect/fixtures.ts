@@ -24,6 +24,26 @@ export interface DetectFixture {
 
 export const DETECT_FIXTURES: DetectFixture[] = [
   {
+    // ASAL Easypaisa app notification — 2026-12-24 02:53 Rs 70 test.
+    id: 'easypaisa-notification-real',
+    label: 'Easypaisa app notification (asal)',
+    input: {
+      source: 'notification',
+      sender: 'pk.com.telenor.phoenix',
+      text: 'easypaisa Trx ID 60581173679. You have Received Rs. 70.00 from TALHA NASEEB, Bank JazzcashMMBL in your Easypaisa Account. Fee for this transaction is Rs. 0.00.',
+    },
+  },
+  {
+    // ASAL 8558 sent SMS — usi Rs 70 transfer ki JazzCash leg.
+    id: 'jazzcash-8558-sent-real',
+    label: 'JazzCash asal SMS bheja (sender 8558, IBFT)',
+    input: {
+      source: 'sms',
+      sender: '8558',
+      text: 'Rs 70.00 sent to TALHA NASEEB, A/C:  03004426757 on 24/12/2026 at 02:53:37. Fee: Rs 0.00,  TID:374206030591 via IBFT',
+    },
+  },
+  {
     // ASAL format — 2026-12-24 Pixel 8 par Rs 70 JazzCash/Raast test.
     id: 'jazzcash-8558-real',
     label: 'JazzCash asal SMS (sender 8558, Raast)',
@@ -186,6 +206,15 @@ export const OTP_FIXTURES: DetectFixture[] = [
 
 /** Ye transaction nahi hain — ignore honay chahiyein. */
 export const GARBAGE_FIXTURES: DetectFixture[] = [
+  {
+    id: 'mpin-wrong',
+    label: 'MPIN ghalat (8558) — entry nahi banni chahiye',
+    input: {
+      source: 'sms',
+      sender: '8558',
+      text: 'Dear Customer, you have entered wrong MPIN. Please try again with correct MPIN for JazzCash transaction.',
+    },
+  },
   {
     id: 'promo',
     label: 'Promo message',

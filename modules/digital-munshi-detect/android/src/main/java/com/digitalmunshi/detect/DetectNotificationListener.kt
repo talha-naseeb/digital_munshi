@@ -15,12 +15,14 @@ import android.service.notification.StatusBarNotification
 class DetectNotificationListener : NotificationListenerService() {
 
     companion object {
-        // TODO(device): asal package naam Talha ke phone se confirm karein.
+        // Asal package naam — Talha ke Pixel 8 se confirm (2026-12-24).
+        // Easypaisa ka purana andaaza (com.ptcl.easypaisa) ghalat tha,
+        // is liye us ki notification app tak pohanchti hi nahi thi.
         private val WATCHED_PACKAGES = setOf(
-            "com.ptcl.easypaisa", // Easypaisa (andaaza)
-            "com.techlogix.mobilinkcustomer", // JazzCash (andaaza)
-            "com.nayapay.app", // NayaPay (andaaza)
-            "com.sadapay.app", // SadaPay (andaaza)
+            "pk.com.telenor.phoenix", // Easypaisa (asal)
+            "com.techlogix.mobilinkcustomer", // JazzCash (asal)
+            "com.nayapay.app", // NayaPay (asal)
+            "com.sadapay.app", // SadaPay (asal)
             // Bank apps: chuna hua bank jo ho, us ka package yahan aayega.
         )
     }

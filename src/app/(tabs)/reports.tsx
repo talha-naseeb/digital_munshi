@@ -646,7 +646,8 @@ function DayChart({
   const minProfit = Math.min(...profits, 0);
   const range = maxProfit - minProfit || 1;
   const CHART_H = 168;
-  const zeroY = Math.round((maxProfit / range) * CHART_H);
+  const LABEL_SPACE = days.length <= 7 ? 20 : 4;
+  const zeroY = LABEL_SPACE + Math.round((maxProfit / range) * (CHART_H - LABEL_SPACE));
   const showValues = days.length <= 7;
   const scaleLabel = (v: number) =>
     Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10}k` : `${v}`;
@@ -710,7 +711,7 @@ function DayChart({
               const selected = day.daysAgo === selectedDaysAgo;
               const barH = Math.max(
                 6,
-                Math.round((Math.abs(profit) / range) * CHART_H),
+                Math.round((Math.abs(profit) / range) * (CHART_H - LABEL_SPACE)),
               );
               const barTop = profit >= 0 ? zeroY - barH : zeroY;
               const color = selected
@@ -771,14 +772,16 @@ function DayChart({
                   ? `${date.getDate()}`
                   : '';
           return (
-            <Text
-              key={day.daysAgo}
-              numberOfLines={1}
-              className={`flex-1 text-center text-[10px] ${
-                selected ? 'font-bold text-accent-600' : 'text-muted'
-              }`}>
-              {label}
-            </Text>
+            <View key={day.daysAgo} className="relative flex-1">
+              <Text
+                numberOfLines={1}
+                style={{ width: 36, marginLeft: -14 }}
+                className={`text-center text-[10px] ${
+                  selected ? 'font-bold text-accent-600' : 'text-muted'
+                }`}>
+                {label}
+              </Text>
+            </View>
           );
         })}
       </View>

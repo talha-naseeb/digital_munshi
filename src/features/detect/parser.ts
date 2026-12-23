@@ -100,6 +100,11 @@ export function isOtpMessage(text: string): boolean {
 export const KNOWN_SENDERS: Record<string, DetectProvider> = {
   '8558': 'jazzcash',
   jazzcash: 'jazzcash',
+  // Notification app packages (asal, Pixel 8 se confirm 2026-12-24)
+  'pk.com.telenor.phoenix': 'easypaisa',
+  'com.techlogix.mobilinkcustomer': 'jazzcash',
+  'com.nayapay.app': 'nayapay',
+  'com.sadapay.app': 'sadapay',
 };
 
 const PROVIDER_PATTERNS: { provider: DetectProvider; pattern: RegExp }[] = [
@@ -260,6 +265,14 @@ export function parseDetectMessage(input: DetectInput): ParseOutcome {
 
   // 1. OTP guard — sab se pehle, parse se bhi pehle.
   if (isOtpMessage(text)) return { kind: 'otp' };
+
+  // 1b. MPIN ghalat / transaction fail wala message entry nahi hai.
+  if (/\bmpin\b/i.test(text) && /(wrong|incorrect|invalid|fail)/i.test(text)) {
+    return { kind: 'unrecognized', reason: 'MPIN ghalat — transaction nahi hua' };
+  }
+  if (/transaction\s+(failed|unsuccessful|declined)/i.test(text)) {
+    return { kind: 'unrecognized', reason: 'transaction fail hua' };
+  }
 
   // 2. Provider — sender id aur text dono dekho.
   const haystack = `${input.sender ?? ''} ${text}`;
