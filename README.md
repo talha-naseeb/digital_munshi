@@ -1,56 +1,94 @@
-# Welcome to your Expo app 👋
+# Digital Munshi
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Roz ka hisaab, bina register.**
 
-## Get started
+EasyPaisa/JazzCash cash-transfer dukaan ke liye private-use Android app.
+Har transaction auto-detect hogi (SMS / app notification / email), cash ek tap
+se confirm hoga, aur raat ko drawer ka cash Expected Cash se milaya jayega.
 
-1. Install dependencies
+> **Status:** Saari screens tayyar hain aur data asal mein save hota hai —
+> phone par expo-sqlite (web par bhi SQLite wasm, na chale to browser
+> storage fallback). Pehli dafa sample seed ek dafa save hota hai (Home par
+> note dikhta hai, pehli asal entry par hat jata hai); Settings se sample
+> par wapas ya saara data saaf kar ke zero se shuru kar sakte hain.
+> Auto-detect ka parser/dedupe/ingest pipeline aur tests tayyar hain
+> (Settings mein test message box bhi hai); phone se asal
+> SMS/notification wiring device stage par hogi — us ke liye native
+> module (scaffold `modules/digital-munshi-detect/` mein hai) lagega,
+> is liye **Expo Go nahi chalega**, development build banana parega.
+> Tafseel: `docs/auto-detect.md`.
 
-   ```bash
-   npm install
-   ```
+## Stack
 
-2. Start the app
+Expo (React Native + TypeScript) + Expo Router.
 
-   ```bash
-   npx expo start
-   ```
+| Library | Kyun |
+| --- | --- |
+| `nativewind` + `tailwindcss` | Tailwind styling. Brand rang `tailwind.config.js` mein hain: deep teal (`primary`), amber (`accent`), off-white (`cream`). |
+| `react-hook-form` + `zod` + `@hookform/resolvers` | Forms aur validation (dukaan setup, fee settings, manual entry). Schema zod mein, form RHF se. |
+| `zustand` | Halki-phulki global state (accounts, pending confirmations, fee rates). |
+| `expo-sqlite` | Local database phone ke andar. Koi server nahi, data dukaan ke phone mein hi rehta hai. |
+| `@gorhom/bottom-sheet` + `react-native-reanimated` + `react-native-gesture-handler` | Neeche se khulne wala account selector (native dropdown ki jagah). |
+| `lucide-react-native` + `react-native-svg` | Icons. |
+| `date-fns` | Tareekh/waqt formatting (reports, din band). |
 
-In the output, you'll find options to open the app in a
+## Hisaab ke usool (design se)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Expected Cash** home screen ka sab se bara number hai — drawer mein kitna
+  cash hona chahiye.
+- **Customer fee** user khud set karta hai, har Rs 1,000 ke peechay, pro-rata
+  (rate Rs 10 ho to Rs 1,500 par fee Rs 15). Bhejne aur lene ke **alag rates**
+  hain. Rate badalne se purani entries nahi badaltin.
+- **Company deduction** (Easypaisa/JazzCash) hamesha apni alag line mein.
+- **Munafa** = customer fees + company commission − company deduction − kharcha.
+- Drawer ↔ bank/wallet transfer munafa nahi hota, sirf khaata badalta hai.
+- **OTP messages kabhi nahi parhe jayenge** — auto-detect unhein ignore karega.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Folder structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/                  Expo Router routes (_layout, index = home)
+  components/shared/    Shared UI: Button, Card, Input, Chip, AccountIcon,
+                        BottomSheetSelector, ScreenHeader
+                        (ek shared/dynamic component — har case ke liye nayi file nahi)
+  features/             Feature-wise code (home/sections.tsx, detect/ = auto-detect parser+ingest, ...)
+  lib/                  types, format (Rs/fee hisaab), sample-data (pehli dafa ka seed), db (SQLite persistence + web fallback)
+  store/                Zustand store
+  theme/                Brand colors (raw values jahan className na chale)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Chalana
 
-### Other setup steps
+```bash
+npm install
+npx expo start
+npm test               # auto-detect parser/ingest tests (node runner)
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Type check:
 
-## Learn more
+```bash
+npx tsc --noEmit
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Aage ka kaam (end par)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Baqi screens design ke mutabiq: aaj ka hisaab, mere khate, din band,
+   fee settings, dukaan setup, reports, udhaar, settings.
+   (Bottom tabs tayyar hain: Home, Hisaab, Khate, Din Band, Menu —
+   Home ke ilawa abhi placeholder screens hain.)
+2. ~~Account logos~~ — ho gaya: asal JazzCash/Easypaisa/SadaPay/NayaPay
+   logos assets/accounts/ mein hain, app logo (Register/Khata) bhi lag gaya.
+3. **Native module (Kotlin):** SMS receiver + NotificationListenerService
+   ka scaffold tayyar hai (`modules/digital-munshi-detect/`), parser/
+   dedupe/ingest pipeline aur tests bhi (`docs/auto-detect.md`).
+   Device stage par asal formats Talha ke phone se confirm kar ke dev
+   build lagega:
 
-## Join the community
+   ```bash
+   npx expo prebuild
+   npx expo run:android
+   ```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+   Phir APK bana kar seedha dukaan ke phone mein install hoga (Play Store nahi).

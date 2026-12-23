@@ -1,0 +1,9 @@
+com.digitalmunshi.detect.digital-munshi-detect-pngs-0 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/generated/res/pngs/release
+com.digitalmunshi.detect.digital-munshi-detect-updated_navigation_xml-1 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/generated/updated_navigation_xml/release
+com.digitalmunshi.detect.digital-munshi-detect-mergeReleaseResources-2 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+com.digitalmunshi.detect.digital-munshi-detect-mergeReleaseResources-3 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+com.digitalmunshi.detect.digital-munshi-detect-release-4 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/intermediates/merged_res/release/mergeReleaseResources
+com.digitalmunshi.detect.digital-munshi-detect-release-5 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/build/intermediates/packaged_res/release/packageReleaseResources
+com.digitalmunshi.detect.digital-munshi-detect-main-6 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/res
+com.digitalmunshi.detect.digital-munshi-detect-release-7 /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/release/res
+gradleHome-0 /Users/talhajutt/.gradle

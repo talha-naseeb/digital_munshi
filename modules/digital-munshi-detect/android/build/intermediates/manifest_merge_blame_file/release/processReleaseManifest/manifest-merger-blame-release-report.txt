@@ -1,0 +1,81 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<!--
+3  SCAFFOLD — ye manifest dev build (expo prebuild) par app ke manifest
+4  mein merge hoga. Permissions sirf device stage par mangi jayengi;
+5  abhi app.json mein koi permission nahi jodi gayi aur Expo Go / web
+6  par is ka koi asar nahi.
+7-->
+8<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+9    package="com.digitalmunshi.detect" >
+10
+11    <uses-sdk android:minSdkVersion="24" />
+11-->INJECTED
+11-->INJECTED
+12
+13    <!--
+14         Transaction SMS parhne ke liye. READ_SMS sirf is liye ke app
+15         band honay ke doran aaye SMS baad mein parhe ja sakein —
+16         device stage par confirm karna hai ke dono chahiyein ya
+17         sirf RECEIVE_SMS kaafi hai.
+18    -->
+19    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+19-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:14:5-70
+19-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:14:22-67
+20    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+20-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:15:5-77
+20-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:15:22-74
+21
+22    <application>
+22-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:17:5-44:19
+23
+24        <!--
+25             SMS receiver: OTP guard Kotlin mein bhi hai — OTP message
+26             JS tak forward hi nahi hota, kahin save/log nahi hota.
+27        -->
+28        <receiver
+28-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:20:9-28:20
+29            android:name="com.digitalmunshi.detect.SmsReceiver"
+29-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:21:13-64
+30            android:enabled="true"
+30-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:22:13-35
+31            android:exported="true"
+31-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:23:13-36
+32            android:permission="android.permission.BROADCAST_SMS" >
+32-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:24:13-66
+33            <intent-filter android:priority="999" >
+33-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:25:13-27:29
+33-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:25:28-50
+34                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+34-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:26:17-82
+34-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:26:25-79
+35            </intent-filter>
+36        </receiver>
+37
+38        <!--
+39             Notification listener: NayaPay/SadaPay/bank app ki
+40             notification ke liye. User ko system Settings se
+41             "Notification access" on karna parta hai — ye aam
+42             permission dialog se nahi milta.
+43        -->
+44        <service
+44-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:34:9-43:19
+45            android:name="com.digitalmunshi.detect.DetectNotificationListener"
+45-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:35:13-79
+46            android:enabled="true"
+46-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:36:13-35
+47            android:exported="false"
+47-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:37:13-37
+48            android:label="Digital Munshi Auto Detect"
+48-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:38:13-55
+49            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+49-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:39:13-87
+50            <intent-filter>
+50-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:40:13-42:29
+51                <action android:name="android.service.notification.NotificationListenerService" />
+51-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:41:17-99
+51-->/Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:41:25-96
+52            </intent-filter>
+53        </service>
+54    </application>
+55
+56</manifest>

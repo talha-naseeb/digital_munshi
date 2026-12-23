@@ -1,0 +1,18 @@
+// SCAFFOLD — device stage par `npx expo prebuild` ke baad versions
+// asal Expo SDK ke mutabiq confirm karne hain. Abhi ye file sirf
+// structure dikhati hai; koi build nahi chalaya gaya.
+plugins {
+  id 'com.android.library'
+  id 'org.jetbrains.kotlin.android'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.digitalmunshi.detect'
+version = '0.1.0'
+
+android {
+  namespace 'com.digitalmunshi.detect'
+  defaultConfig {
+    minSdkVersion 24
+  }
+}

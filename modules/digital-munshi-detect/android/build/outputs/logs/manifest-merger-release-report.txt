@@ -1,0 +1,62 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:8:1-45:12
+INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:8:1-45:12
+	package
+		INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:8:11-69
+uses-permission#android.permission.RECEIVE_SMS
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:14:5-70
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:14:22-67
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:15:5-77
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:15:22-74
+application
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:17:5-44:19
+receiver#com.digitalmunshi.detect.SmsReceiver
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:20:9-28:20
+	android:enabled
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:22:13-35
+	android:exported
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:23:13-36
+	android:permission
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:24:13-66
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:21:13-64
+intent-filter#action:name:android.provider.Telephony.SMS_RECEIVED
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:25:13-27:29
+	android:priority
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:25:28-50
+action#android.provider.Telephony.SMS_RECEIVED
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:26:17-82
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:26:25-79
+service#com.digitalmunshi.detect.DetectNotificationListener
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:34:9-43:19
+	android:enabled
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:36:13-35
+	android:label
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:38:13-55
+	android:exported
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:37:13-37
+	android:permission
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:39:13-87
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:35:13-79
+intent-filter#action:name:android.service.notification.NotificationListenerService
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:40:13-42:29
+action#android.service.notification.NotificationListenerService
+ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:41:17-99
+	android:name
+		ADDED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml:41:25-96
+uses-sdk
+INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml
+INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/talhajutt/Desktop/digital-munshi/modules/digital-munshi-detect/android/src/main/AndroidManifest.xml
